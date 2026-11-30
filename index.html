@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>花咲く日記｜今日のできたこと3つ</title>
+  <style>
+    :root {
+      --bg-cream: #fdf8ee;
+      --card-bg: #ffffff;
+      --ink-main: #2d2a26;
+      --ink-sub: #665f56;
+      --accent-green: #2e7d32;
+      --accent-green-light: #e8f5e9;
+      --accent-warm: #e65100;
+      --accent-warm-light: #fff3e0;
+      --border-soft: #e6dec8;
+      --shadow-soft: 0 6px 20px rgba(60, 48, 30, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 16px 60px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "BIZ UDPGothic", Meiryo, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--ink-main);
+      font-size: 19px;
+      line-height: 1.65;
+    }
+
+    .app-container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      color: var(--accent-green);
+      letter-spacing: 0.03em;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 17px;
+      color: var(--ink-sub);
+    }
+
+    /* ナビゲーションタブ */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      padding: 16px 12px;
+      font-size: 20px;
+      font-weight: 700;
+      border: 2px solid var(--border-soft);
+      border-radius: 16px;
+      background: var(--card-bg);
+      color: var(--ink-sub);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-green);
+      color: #ffffff;
+      border-color: var(--accent-green);
+      box-shadow: 0 4px 12px rgba(46, 125, 50, 0.25);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 2px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 22px 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 健康の木エリア */
+    .tree-box {
+      text-align: center;
+      background: linear-gradient(180deg, #f3faf3 0%, #fffdf7 100%);
+      border: 2px solid #c8e6c9;
+    }
+
+    .tree-stats {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .stat-pill {
+      background: #ffffff;
+      border: 1.5px solid #a5d6a7;
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--accent-green);
+    }
+
+    /* できたこと選択ボタン */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .preset-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      padding: 15px 16px;
+      font-size: 19px;
+      font-weight: 600;
+      background: #faf8f2;
+      color: var(--ink-main);
+      border: 2px solid var(--border-soft);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn.selected {
+      background: var(--accent-green-light);
+      border-color: var(--accent-green);
+      color: #1b5e20;
+    }
+
+    .check-mark {
+      font-size: 22px;
+      min-width: 28px;
+      text-align: center;
+    }
+
+    .custom-input-wrap {
+      margin-bottom: 18px;
+    }
+
+    .custom-input-wrap label {
+      display: block;
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--ink-sub);
+    }
+
+    .custom-input {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 19px;
+      border: 2px solid #cbbd9c;
+      border-radius: 14px;
+      background: #fffefa;
+      color: var(--ink-main);
+    }
+
+    .selected-summary {
+      background: var(--accent-warm-light);
+      border: 1.5px solid #ffcc80;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 18px;
+    }
+
+    .selected-summary ul {
+      margin: 6px 0 0;
+      padding-left: 22px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 18px 20px;
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2e7d32, #43a047);
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(46, 125, 50, 0.3);
+      transition: transform 0.12s ease;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.99);
+    }
+
+    .praise-box {
+      display: none;
+      background: #fff8e1;
+      border: 2px solid #ffb300;
+      border-radius: 18px;
+      padding: 20px;
+      margin-top: 18px;
+      text-align: center;
+    }
+
+    .praise-box.show {
+      display: block;
+    }
+
+    .praise-title {
+      font-size: 23px;
+      font-weight: 700;
+      color: #bf360c;
+      margin: 0 0 8px;
+    }
+
+    .praise-msg {
+      font-size: 19px;
+      margin: 0;
+      color: var(--ink-main);
+    }
+
+    /* カレンダー（1ヶ月振り返り） */
+    .month-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .month-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0;
+      text-align: center;
+    }
+
+    .month-nav-btn {
+      padding: 10px 16px;
+      font-size: 18px;
+      font-weight: 700;
+      background: #f5efe0;
+      color: var(--ink-main);
+      border: 2px solid var(--border-soft);
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .month-summary {
+      background: var(--accent-green-light);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #1b5e20;
+      text-align: center;
+    }
+
+    .calendar-weekdays,
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .weekday {
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-sub);
+      padding-bottom: 6px;
+    }
+
+    .weekday.sun {
+      color: #c62828;
+    }
+
+    .weekday.sat {
+      color: #1565c0;
+    }
+
+    .day-cell {
+      min-height: 68px;
+      border: 2px solid var(--border-soft);
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink-main);
+    }
+
+    .day-cell.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .day-cell.has-record {
+      background: #fffde7;
+      border-color: #fbc02d;
+    }
+
+    .day-cell.today {
+      outline: 3px solid var(--accent-green);
+    }
+
+    .day-cell.selected {
+      background: var(--accent-green-light);
+      border-color: var(--accent-green);
+    }
+
+    .flower-mark {
+      font-size: 22px;
+      line-height: 1.1;
+    }
+
+    .detail-box {
+      background: #fffdf8;
+      border: 2px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 16px;
+    }
+
+    .detail-box h3 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      color: var(--accent-green);
+    }
+
+    .detail-box ul {
+      margin: 0 0 12px;
+      padding-left: 24px;
+      font-size: 19px;
+    }
+
+    .detail-box li {
+      margin-bottom: 6px;
+    }
+
+    .detail-praise {
+      margin: 0;
+      padding: 10px 14px;
+      background: #fff3e0;
+      border-radius: 10px;
+      font-size: 18px;
+    }
+
+    /* デモ・補助ツール */
+    .demo-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .sub-btn {
+      padding: 11px 14px;
+      font-size: 16px;
+      font-weight: 600;
+      background: #f4efe6;
+      color: var(--ink-sub);
+      border: 1.5px solid #d6cbb4;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .sub-btn.danger {
+      color: #b71c1c;
+      background: #ffebee;
+      border-color: #ef9a9a;
+    }
+
+    .note-text {
+      font-size: 15px;
+      color: var(--ink-sub);
+      margin: 12px 0 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <h1>🌸 花咲く日記</h1>
+      <p>今日できたことを3つ選んで、健康の木に花を咲かせましょう</p>
+    </header>
+
+    <nav class="nav-tabs" aria-label="画面切り替え">
+      <button id="tabToday" class="tab-btn active" type="button" onclick="switchTab('today')">
+        🌱 今日の記録
+      </button>
+      <button id="tabCalendar" class="tab-btn" type="button" onclick="switchTab('calendar')">
+        📅 1ヶ月の記録
+      </button>
+    </nav>
+
+    <!-- 今日の記録タブ -->
+    <section id="panelToday" class="panel active">
+      <div class="card tree-box">
+        <div id="treeVisual" style="font-size: 42px; line-height: 1.35; min-height: 58px;">
+          🌱
+        </div>
+        <div class="tree-stats">
+          <span class="stat-pill">累計の花：<span id="totalFlowers">0</span>輪</span>
+          <span class="stat-pill">今月の達成：<span id="monthCount">0</span>日</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">✅ 今日できたことを3つ選びましょう</h2>
+        <div id="presetList" class="preset-grid"></div>
+
+        <div class="custom-input-wrap">
+          <label for="customTaskInput">✏️ 自分で書いた「できたこと」（任意・1つまで）</label>
+          <input
+            id="customTaskInput"
+            class="custom-input"
+            type="text"
+            maxlength="40"
+            placeholder="例：孫に電話した、お気に入りの紅茶を淹れた"
+            oninput="renderSelectionSummary()"
+          />
+        </div>
+
+        <div class="selected-summary">
+          <strong>選んだ項目（最大3つ）：<span id="selectedCount">0</span> / 3</strong>
+          <ul id="selectedPreviewList">
+            <li>まだ選ばれていません</li>
+          </ul>
+        </div>
+
+        <button class="primary-btn" type="button" onclick="saveTodayRecord()">
+          🌷 今日の記録をつけて花を咲かせる
+        </button>
+
+        <div id="praiseBox" class="praise-box" aria-live="polite">
+          <p id="praiseTitle" class="praise-title">お花が咲きました！</p>
+          <p id="praiseMsg" class="praise-msg"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1ヶ月の記録タブ -->
+    <section id="panelCalendar" class="panel">
+      <div class="card">
+        <div class="month-header">
+          <button class="month-nav-btn" type="button" onclick="changeMonth(-1)">◀ 前月</button>
+          <h2 id="calendarMonthTitle" class="month-title">2026年12月</h2>
+          <button class="month-nav-btn" type="button" onclick="changeMonth(1)">翌月 ▶</button>
+        </div>
+
+        <div id="monthSummary" class="month-summary">
+          この月に咲いたお花：0輪
+        </div>
+
+        <div class="calendar-weekdays">
+          <div class="weekday sun">日</div>
+          <div class="weekday">月</div>
+          <div class="weekday">火</div>
+          <div class="weekday">水</div>
+          <div class="weekday">木</div>
+          <div class="weekday">金</div>
+          <div class="weekday sat">土</div>
+        </div>
+
+        <div id="calendarGrid" class="calendar-grid"></div>
+
+        <div id="dayDetailBox" class="detail-box">
+          <h3>📖 日付をタップすると記録が見られます</h3>
+          <p style="margin:0; color:var(--ink-sub);">お花マーク（🌸🌷🌻🌼）がついた日を押してみてください。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- お試し・データ管理 -->
+    <div class="card">
+      <h2 class="card-title">🛠️ お試し・データの確認</h2>
+      <div class="demo-tools">
+        <button class="sub-btn" type="button" onclick="addSampleMonthData()">
+          ✨ デモ用：今月の記録をまとめて追加
+        </button>
+        <button class="sub-btn danger" type="button" onclick="clearAllRecords()">
+          🗑️ 記録をすべて消去
+        </button>
+      </div>
+      <p class="note-text">
+        ※記録はこの端末のブラウザ内に保存されます。別の端末やブラウザでは共有されません。
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "hanasaku_nikki_records_v1";
+
+    const PRESET_TASKS = [
+      { id: "water", icon: "💧", label: "朝起きてお水・白湯を飲んだ" },
+      { id: "walk", icon: "🚶", label: "散歩や体を少し動かした" },
+      { id: "sun", icon: "☀️", label: "外の空気を吸って光を浴びた" },
+      { id: "meal", icon: "🥗", label: "食事を美味しく味わって食べた" },
+      { id: "smile", icon: "😊", label: "誰かと笑顔で話した・連絡した" },
+      { id: "hobby", icon: "🎨", label: "趣味や好きなことを楽しんだ" },
+      { id: "sleep", icon: "🌙", label: "ゆっくり休む時間を作れた" }
+    ];
+
+    const FLOWERS = ["🌸", "🌷", "🌻", "🌼", "🌺"];
+
+    const PRAISE_MESSAGES = [
+      "今日もご自身のペースでしっかり積み重ねられましたね。とても素敵です！",
+      "小さな「できた」が積み重なって、大きな元気につながっています。",
+      "今日も一日お疲れさまでした。あなたの丁寧な毎日が花開いています。",
+      "無理をせず続けられていることが一番のすばらしさです。明日も楽しみですね！"
+    ];
+
+    let selectedPresetIds = [];
+    let viewYear = new Date().getFullYear();
+    let viewMonth = new Date().getMonth(); // 0-11
+    let selectedDateKey = null;
+
+    function getTodayKey() {
+      const now = new Date();
+      return formatDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function formatDateKey(year, monthIndex, day) {
+      const m = String(monthIndex + 1).padStart(2, "0");
+      const d = String(day).padStart(2, "0");
+      return `${year}-${m}-${d}`;
+    }
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveRecords(records) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function switchTab(tabName) {
+      const isToday = tabName === "today";
+      document.getElementById("tabToday").classList.toggle("active", isToday);
+      document.getElementById("tabCalendar").classList.toggle("active", !isToday);
+      document.getElementById("panelToday").classList.toggle("active", isToday);
+      document.getElementById("panelCalendar").classList.toggle("active", !isToday);
+
+      if (!isToday) {
+        renderCalendar();
+      } else {
+        renderTreeAndStats();
+      }
+    }
+
+    function renderPresetList() {
+      const container = document.getElementById("presetList");
+      container.innerHTML = "";
+
+      PRESET_TASKS.forEach((task) => {
+        const isSelected = selectedPresetIds.includes(task.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "preset-btn" + (isSelected ? " selected" : "");
+        btn.innerHTML = `
+          <span class="check-mark">${isSelected ? "✅" : "⬜"}</span>
+          <span>${task.icon} ${task.label}</span>
+        `;
+        btn.onclick = () => togglePreset(task.id);
+        container.appendChild(btn);
+      });
+    }
+
+    function getCollectedTasks() {
+      const tasks = [];
+      selectedPresetIds.forEach((id) => {
+        const found = PRESET_TASKS.find((t) => t.id === id);
+        if (found) tasks.push(`${found.icon} ${found.label}`);
+      });
+      const customText = document.getElementById("customTaskInput").value.trim();
+      if (customText) {
+        tasks.push(`✏️ ${customText}`);
+      }
+      return tasks.slice(0, 3);
+    }
+
+    function togglePreset(id) {
+      const customText = document.getElementById("customTaskInput").value.trim();
+      const maxPresets = customText ? 2 : 3;
+
+      if (selectedPresetIds.includes(id)) {
+        selectedPresetIds = selectedPresetIds.filter((item) => item !== id);
+      } else {
+        if (selectedPresetIds.length >= maxPresets) {
+          alert(`今日は最大3つまで選べます（自由記入がある場合は${maxPresets}つまで選択できます）。`);
+          return;
+        }
+        selectedPresetIds.push(id);
+      }
+      renderPresetList();
+      renderSelectionSummary();
+    }
+
+    function renderSelectionSummary() {
+      const customInput = document.getElementById("customTaskInput");
+      const customText = customInput.value.trim();
+      const maxPresets = customText ? 2 : 3;
+
+      if (selectedPresetIds.length > maxPresets) {
+        selectedPresetIds = selectedPresetIds.slice(0, maxPresets);
+        renderPresetList();
+      }
+
+      const tasks = getCollectedTasks();
+      document.getElementById("selectedCount").textContent = tasks.length;
+
+      const ul = document.getElementById("selectedPreviewList");
+      if (tasks.length === 0) {
+        ul.innerHTML = "<li>まだ選ばれていません</li>";
+      } else {
+        ul.innerHTML = tasks.map((t) => `<li>${escapeHtml(t)}</li>`).join("");
+      }
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function saveTodayRecord() {
+      const tasks = getCollectedTasks();
+      if (tasks.length === 0) {
+        alert("できたことを1つ以上選んでからボタンを押してくださいね。");
+        return;
+      }
+
+      const todayKey = getTodayKey();
+      const records = loadRecords();
+      const flower = FLOWERS[Object.keys(records).length % FLOWERS.length];
+      const praise = PRAISE_MESSAGES[Object.keys(records).length % PRAISE_MESSAGES.length];
+
+      records[todayKey] = {
+        tasks: tasks,
+        flower: flower,
+        praise: praise,
+        savedAt: new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" })
+      };
+
+      saveRecords(records);
+      renderTreeAndStats();
+
+      const praiseBox = document.getElementById("praiseBox");
+      document.getElementById("praiseTitle").textContent = `${flower} 今日のお花が咲きました！`;
+      document.getElementById("praiseMsg").textContent = praise;
+      praiseBox.classList.add("show");
+    }
+
+    function renderTreeAndStats() {
+      const records = loadRecords();
+      const keys = Object.keys(records);
+      const total = keys.length;
+
+      const now = new Date();
+      const prefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-`;
+      const monthKeys = keys.filter((k) => k.startsWith(prefix));
+
+      document.getElementById("totalFlowers").textContent = total;
+      document.getElementById("monthCount").textContent = monthKeys.length;
+
+      const treeVisual = document.getElementById("treeVisual");
+      if (total === 0) {
+        treeVisual.textContent = "🌱";
+      } else {
+        const displayFlowers = keys
+          .slice(-10)
+          .map((k) => records[k].flower || "🌸")
+          .join("");
+        treeVisual.textContent = `🌳 ${displayFlowers}`;
+      }
+    }
+
+    function changeMonth(delta) {
+      viewMonth += delta;
+      if (viewMonth < 0) {
+        viewMonth = 11;
+        viewYear -= 1;
+      } else if (viewMonth > 11) {
+        viewMonth = 0;
+        viewYear += 1;
+      }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const records = loadRecords();
+      const titleEl = document.getElementById("calendarMonthTitle");
+      titleEl.textContent = `${viewYear}年${viewMonth + 1}月`;
+
+      const firstDayOfWeek = new Date(viewYear, viewMonth, 1).getDay();
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const todayKey = getTodayKey();
+
+      let monthFlowerCount = 0;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const k = formatDateKey(viewYear, viewMonth, d);
+        if (records[k]) monthFlowerCount += 1;
+      }
+
+      document.getElementById("monthSummary").textContent =
+        `${viewMonth + 1}月に咲いたお花：${monthFlowerCount}日分`;
+
+      const grid = document.getElementById("calendarGrid");
+      grid.innerHTML = "";
+
+      for (let i = 0; i < firstDayOfWeek; i++) {
+        const emptyCell = document.createElement("div");
+        emptyCell.className = "day-cell empty";
+        grid.appendChild(emptyCell);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateKey = formatDateKey(viewYear, viewMonth, day);
+        const rec = records[dateKey];
+
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "day-cell";
+        if (rec) cell.classList.add("has-record");
+        if (dateKey === todayKey) cell.classList.add("today");
+        if (dateKey === selectedDateKey) cell.classList.add("selected");
+
+        cell.innerHTML = `
+          <span>${day}</span>
+          <span class="flower-mark">${rec ? (rec.flower || "🌸") : "・"}</span>
+        `;
+
+        cell.onclick = () => {
+          selectedDateKey = dateKey;
+          renderCalendar();
+          showDayDetail(dateKey, day, rec);
+        };
+
+        grid.appendChild(cell);
+      }
+    }
+
+    function showDayDetail(dateKey, day, rec) {
+      const box = document.getElementById("dayDetailBox");
+      const label = `${viewYear}年${viewMonth + 1}月${day}日の記録`;
+
+      if (!rec) {
+        box.innerHTML = `
+          <h3>📖 ${label}</h3>
+          <p style="margin:0; color:var(--ink-sub);">この日の記録はまだありません。</p>
+        `;
+        return;
+      }
+
+      const itemsHtml = (rec.tasks || [])
+        .map((t) => `<li>${escapeHtml(t)}</li>`)
+        .join("");
+
+      box.innerHTML = `
+        <h3>${rec.flower || "🌸"} ${label}</h3>
+        <ul>${itemsHtml}</ul>
+        <p class="detail-praise">💌 ${escapeHtml(rec.praise || "今日もよく頑張りました！")}</p>
+      `;
+    }
+
+    function addSampleMonthData() {
+      const records = loadRecords();
+      const sampleDays = [1, 2, 4, 5, 7, 9, 11, 14, 16, 18, 21, 24];
+      const sampleSets = [
+        ["💧 朝起きてお水・白湯を飲んだ", "🚶 散歩や体を少し動かした", "😊 誰かと笑顔で話した・連絡した"],
+        ["☀️ 外の空気を吸って光を浴びた", "🥗 食事を美味しく味わって食べた", "🌙 ゆっくり休む時間を作れた"],
+        ["💧 朝起きてお水・白湯を飲んだ", "🎨 趣味や好きなことを楽しんだ", "😊 誰かと笑顔で話した・連絡した"]
+      ];
+
+      sampleDays.forEach((day, idx) => {
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        if (day <= daysInMonth) {
+          const key = formatDateKey(viewYear, viewMonth, day);
+          records[key] = {
+            tasks: sampleSets[idx % sampleSets.length],
+            flower: FLOWERS[idx % FLOWERS.length],
+            praise: PRAISE_MESSAGES[idx % PRAISE_MESSAGES.length]
+          };
+        }
+      });
+
+      saveRecords(records);
+      renderTreeAndStats();
+      renderCalendar();
+      alert("今月のデモ記録を追加しました。「1ヶ月の記録」タブでお花を見てみてください！");
+    }
+
+    function clearAllRecords() {
+      if (!confirm("保存されているすべての記録を消去しますか？")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      selectedDateKey = null;
+      document.getElementById("praiseBox").classList.remove("show");
+      renderTreeAndStats();
+      renderCalendar();
+      document.getElementById("dayDetailBox").innerHTML = `
+        <h3>📖 日付をタップすると記録が見られます</h3>
+        <p style="margin:0; color:var(--ink-sub);">記録を消去しました。</p>
+      `;
+    }
+
+    // 初期描画
+    renderPresetList();
+    renderSelectionSummary();
+    renderTreeAndStats();
+    renderCalendar();
+  </script>
+</body>
+</html>
